@@ -23,7 +23,7 @@ A lightweight native macOS menu bar utility for monitoring and controlling **Oll
 
 ## Install from Release DMG
 
-1. Download the latest `OllamaBar-*-arm64.dmg` from [Releases](https://github.com/mturilin/ollama-bar/releases).
+1. Download the latest `OllamaBar-*-arm64.dmg` from [Releases](https://github.com/protobobr/ollama-bar/releases).
 2. Open the DMG and drag **OllamaBar.app** into **Applications**.
 3. Since the app is ad-hoc signed (not notarized with an Apple Developer ID), macOS Gatekeeper may block the first launch. Either **right-click → Open**, or run:
    ```bash
