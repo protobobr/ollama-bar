@@ -180,11 +180,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc private func handleInstallService() {
         guard busyMessage == nil else { return }
-        var cfg = serviceManager.readConfig()
-        // On first install, default warmup to the first installed model if none picked yet.
-        if cfg.warmupModel == nil, snapshot.installedModels.count == 1 {
-            cfg.warmupModel = snapshot.installedModels[0].name
-        }
+        let cfg = serviceManager.readConfig()
         applyInstall(cfg, label: "Installing always-on service…")
     }
 
