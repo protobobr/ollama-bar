@@ -1,6 +1,6 @@
 # OllamaBar
 
-A lightweight native macOS menu bar utility for monitoring and controlling **Ollama** (Swift/AppKit, zero external dependencies, ~260 KB binary).
+A lightweight native macOS menu bar utility for monitoring and controlling **Ollama** (Swift/AppKit, zero external dependencies).
 
 ## Features
 
@@ -13,8 +13,16 @@ A lightweight native macOS menu bar utility for monitoring and controlling **Oll
   - Click any installed model to load (`keep_alive: -1`, pinned until unloaded or stopped) or unload (`keep_alive: 0`).
   - Displays loaded size, GPU offload %, context length, and expiry status.
   - **Unload All Models** when multiple models are loaded.
-- **Service controls**: Start, Stop, and Restart Ollama via `brew services`.
+- **Self-contained Background Service Manager (`Background Service ▸`)**:
+  - **Install / Reinstall / Uninstall Always-On Service** — creates and manages its own LaunchAgent (`~/Library/LaunchAgents/com.ollamabar.ollama.plist`) with `RunAtLoad` + `KeepAlive` that won't be overwritten by Homebrew upgrades. Automatically unloads any conflicting `sh.brew.ollama` agent.
+  - **Allow LAN Access (`0.0.0.0:11434`)** toggle — shows your live LAN IP (`http://<ip>:11434`).
+  - **Keep Models Loaded (Forever)** toggle (`OLLAMA_KEEP_ALIVE=-1` vs `5m`).
+  - **Auto-Warm Model at Login** picker — generates a tiny login warmup helper so your chosen model loads straight onto the GPU after login.
+  - **Reveal LaunchAgent in Finder** for full transparency.
+- **Service controls**: Start, Stop, and Restart Ollama.
 - **Utilities**: Refresh (`⌘R`), Open Ollama Logs, Launch at Login (`SMAppService`).
+
+> **Note:** On Apple Silicon macOS, Metal/MLX GPU access requires a logged-in graphical session, so OllamaBar manages a per-user `LaunchAgent` (not a pre-login `LaunchDaemon`).
 
 ## Requirements
 
@@ -50,8 +58,8 @@ To build without installing into `/Applications`, or to package a DMG locally:
 Push a version tag to build and publish a GitHub Release with the DMG and SHA-256 checksum:
 
 ```bash
-git tag v1.0.1
-git push origin v1.0.1
+git tag v1.1.0
+git push origin v1.1.0
 ```
 
 You can also trigger a release manually from the **Actions → Release DMG** tab.

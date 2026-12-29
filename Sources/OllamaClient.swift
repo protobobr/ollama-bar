@@ -2,14 +2,11 @@ import Foundation
 
 enum OllamaClientError: LocalizedError {
     case httpError(Int, String)
-    case commandFailed(String)
 
     var errorDescription: String? {
         switch self {
         case let .httpError(code, body):
             return "Ollama HTTP \(code): \(body)"
-        case let .commandFailed(message):
-            return message
         }
     }
 }
@@ -30,24 +27,6 @@ final class OllamaClient: @unchecked Sendable {
         config.timeoutIntervalForResource = 180.0
         return URLSession(configuration: config)
     }()
-
-    static var brewPath: String {
-        for path in ["/opt/homebrew/bin/brew", "/usr/local/bin/brew"] {
-            if FileManager.default.isExecutableFile(atPath: path) {
-                return path
-            }
-        }
-        return "/opt/homebrew/bin/brew"
-    }
-
-    static var logPath: String {
-        for path in ["/opt/homebrew/var/log/ollama.log", "/usr/local/var/log/ollama.log"] {
-            if FileManager.default.fileExists(atPath: path) {
-                return path
-            }
-        }
-        return "/opt/homebrew/var/log/ollama.log"
-    }
 
     func fetchSnapshot() async -> OllamaSnapshot {
         do {
@@ -82,41 +61,6 @@ final class OllamaClient: @unchecked Sendable {
             "model": name,
             "keep_alive": 0,
         ])
-    }
-
-    func runBrewService(_ action: String) async throws {
-        try await withCheckedThrowingContinuation { continuation in
-            DispatchQueue.global(qos: .userInitiated).async {
-                let process = Process()
-                process.executableURL = URL(fileURLWithPath: Self.brewPath)
-                process.arguments = ["services", action, "ollama"]
-
-                let outPipe = Pipe()
-                let errPipe = Pipe()
-                process.standardOutput = outPipe
-                process.standardError = errPipe
-
-                do {
-                    try process.run()
-                    process.waitUntilExit()
-                    if process.terminationStatus == 0 {
-                        continuation.resume()
-                    } else {
-                        let errData = errPipe.fileHandleForReading.readDataToEndOfFile()
-                        let outData = outPipe.fileHandleForReading.readDataToEndOfFile()
-                        let msg = (String(data: errData, encoding: .utf8) ?? "")
-                            + (String(data: outData, encoding: .utf8) ?? "")
-                        continuation.resume(throwing: OllamaClientError.commandFailed(
-                            msg.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                                ? "brew services \(action) ollama exited with status \(process.terminationStatus)"
-                                : msg.trimmingCharacters(in: .whitespacesAndNewlines)
-                        ))
-                    }
-                } catch {
-                    continuation.resume(throwing: error)
-                }
-            }
-        }
     }
 
     private func get<T: Decodable>(_ path: String) async throws -> T {
